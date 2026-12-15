@@ -4,6 +4,13 @@ export const SEED_SETTINGS = {
     "tagline": "Crafted For Distinction",
     "logo": "https://i.ibb.co/n8NJHbZJ/426d921c-acd6-497c-9881-3a03b6a0ce22-removalai-preview.png"
   },
+  "intro": {
+    "enabled": true,
+    "name": "MUAVER",
+    "tagline": "Crafted For Distinction",
+    "credit": "By Ashar Ul Haq Siddiqui",
+    "logo": ""
+  },
   "announce": {
     "enabled": false,
     "text": "",

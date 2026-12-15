@@ -277,6 +277,16 @@ function SettingsAdmin({ s, upd }) {
           ))}
         </div>
       </div>
+      <div className="panel">
+        <h3>Luxury intro</h3><p className="hint">The fullscreen opening shown once per browser session on the homepage.</p>
+        <div className="form">
+          <div className="f full"><Toggle label="Show luxury intro" checked={s.intro?.enabled !== false} onChange={(v) => upd((x) => { x.intro = x.intro || {}; x.intro.enabled = v; })} /></div>
+          <Field label="Intro brand name"><input id="in-n" value={s.intro?.name || "MUAVER"} onChange={(e) => upd((x) => { x.intro = x.intro || {}; x.intro.name = e.target.value; })} /></Field>
+          <Field label="Intro tagline"><input id="in-t" value={s.intro?.tagline || "Crafted For Distinction"} onChange={(e) => upd((x) => { x.intro = x.intro || {}; x.intro.tagline = e.target.value; })} /></Field>
+          <Field label="Credit line" full><input id="in-c" value={s.intro?.credit || "By Ashar Ul Haq Siddiqui"} onChange={(e) => upd((x) => { x.intro = x.intro || {}; x.intro.credit = e.target.value; })} /></Field>
+          <ImageField label="Intro logo (optional)" value={s.intro?.logo || ""} onChange={(v) => upd((x) => { x.intro = x.intro || {}; x.intro.logo = v; })} note="If set, this logo replaces the animated MUAVER letters." />
+        </div>
+      </div>
     </>
   );
 }

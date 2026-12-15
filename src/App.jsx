@@ -1,6 +1,8 @@
 import React, { useEffect, Suspense, lazy } from "react";
 import { Routes, Route, useLocation, useParams, Navigate } from "react-router-dom";
 import Store from "./components/Store.jsx";
+import LuxuryIntro from "./components/LuxuryIntro.jsx";
+import { useStore } from "./lib/StoreContext.jsx";
 const AdminPage = lazy(() => import("./pages/AdminPage.jsx"));
 
 function Collection() {
@@ -27,9 +29,12 @@ function ScrollManager() {
 }
 
 export default function App() {
+  const location = useLocation();
+  const { site, ready } = useStore();
   return (
     <>
       <ScrollManager />
+      {location.pathname === "/" && ready && <LuxuryIntro settings={site} />}
       <Routes>
         <Route path="/" element={<Store />} />
         <Route path="/collection" element={<Collection />} />

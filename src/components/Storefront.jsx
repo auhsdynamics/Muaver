@@ -35,7 +35,7 @@ export function Logo({ s }) {
   );
 }
 
-export function Header({ s, count, openCart, openSearch, openMenu, canEdit }) {
+export function Header({ s, count, openCart, openSearch, openMenu }) {
   return (
     <header className="sf-head">
       <div className="sf-wrap sf-hrow">
@@ -51,7 +51,6 @@ export function Header({ s, count, openCart, openSearch, openMenu, canEdit }) {
         </nav>
         <div className="sf-right">
           <button className="sf-link" onClick={openSearch}>Search</button>
-          {canEdit && <A className="sf-link sf-adm" href="#admin">Admin</A>}
           <button className="sf-link" onClick={openCart}>Bag ({count})</button>
         </div>
       </div>

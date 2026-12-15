@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from "react";
 import { useStore } from "../lib/StoreContext.jsx";
-import { useAuth } from "../lib/AuthContext.jsx";
 import { useSeo, load, save, money, onSale } from "../lib/helpers.jsx";
 import {
   Announce, Header, MenuSheet, Search, Banners, Categories, Collection,
@@ -9,7 +8,6 @@ import {
 
 export default function Store({ filter = "", pid = null }) {
   const { site: s } = useStore();
-  const { isAdmin } = useAuth();
   const [cart, setCart] = useState(() => load("muaver-cart", []));
   const [wishes, setWishes] = useState(() => load("muaver-wish", []));
   const [panel, setPanel] = useState("");
@@ -49,7 +47,7 @@ export default function Store({ filter = "", pid = null }) {
   return (
     <div className="sf">
       {bar && <Announce a={s.announce} onClose={() => setBar(false)} />}
-      <Header s={s} count={count} openCart={() => setPanel("cart")} openSearch={() => setPanel("search")} openMenu={() => setPanel("menu")} canEdit={isAdmin} />
+      <Header s={s} count={count} openCart={() => setPanel("cart")} openSearch={() => setPanel("search")} openMenu={() => setPanel("menu")} />
       {pid ? (
         <ProductPage id={pid} s={s} add={add} wishes={wishes} toggleWish={toggleWish} />
       ) : (
