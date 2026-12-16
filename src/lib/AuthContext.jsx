@@ -12,18 +12,20 @@ export function AuthProvider({ children }) {
   const demoUser = { uid: "local-demo-admin", email: "demo@muaver.local", displayName: "Local Demo Admin" };
   const [user, setUser] = useState(demoMode ? demoUser : null);
   const [isAdmin, setIsAdmin] = useState(demoMode);
-  const [ready, setReady] = useState(true);
+  const [ready, setReady] = useState(demoMode);
+  const [authError, setAuthError] = useState("");
 
   useEffect(() => {
     if (demoMode) return;
     if (!auth) return;
     return onAuthStateChanged(auth, async (u) => {
       setUser(u);
+      setAuthError("");
       if (!u) { setIsAdmin(false); setReady(true); return; }
       try {
         const snap = await getDoc(doc(db, "admins", u.uid));
         setIsAdmin(snap.exists());
-      } catch (e) { setIsAdmin(false); }
+      } catch (e) { setIsAdmin(false); setAuthError(e?.code || "firestore/admin-check-failed"); }
       setReady(true);
     });
   }, []);
@@ -46,5 +48,5 @@ export function AuthProvider({ children }) {
     }
     return signOut(auth);
   };
-  return <Ctx.Provider value={{ user, isAdmin, ready, login, logout }}>{children}</Ctx.Provider>;
+  return <Ctx.Provider value={{ user, isAdmin, ready, authError, login, logout }}>{children}</Ctx.Provider>;
 }

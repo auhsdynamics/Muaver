@@ -1,34 +1,64 @@
-.intro-lock{overflow:hidden!important;touch-action:none}
-.luxury-intro{position:fixed;inset:0;z-index:99999;width:100%;height:100vh;height:100dvh;background:#060d1f;color:#f7f2ea;display:grid;place-items:center;padding:max(24px,env(safe-area-inset-top)) max(24px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(24px,env(safe-area-inset-left));overflow:hidden;will-change:transform,opacity;opacity:1}
-.luxury-intro__glow{position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,rgba(200,162,74,.13) 0,rgba(200,162,74,.055) 16%,transparent 46%);opacity:0}
-.luxury-intro.fonts-ready .luxury-intro__glow{animation:introGlowIn 1.2s ease-out .15s forwards}
-.luxury-intro__block{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;max-width:min(720px,100%);will-change:transform,opacity}
-.luxury-intro__name{font-family:"Cormorant Garamond",Georgia,serif;font-size:clamp(34px,9vw,64px);font-weight:600;line-height:.9;color:#e4cb8b;letter-spacing:.32em;margin-right:-.32em;white-space:nowrap;opacity:0}
-.luxury-intro.fonts-ready .luxury-intro__name{opacity:1;animation:introNameTrack 1.8s cubic-bezier(.22,.8,.3,1) .4s both}
-.luxury-intro__name span{display:inline-block;opacity:0;filter:blur(8px);transform:translateY(18px);will-change:transform,opacity,filter}
-.luxury-intro.fonts-ready .luxury-intro__name span{animation:introLetter 1.1s cubic-bezier(.22,.8,.3,1) both;animation-delay:calc(.4s + var(--letter-index) * 90ms)}
-.luxury-intro__logo{display:block;width:auto;max-width:min(260px,70vw);max-height:150px;object-fit:contain;opacity:0;transform:translateY(12px);will-change:transform,opacity}
-.luxury-intro.fonts-ready .luxury-intro__logo{animation:introLogo 1.2s cubic-bezier(.22,.8,.3,1) .55s forwards}
-.luxury-intro__line{width:120px;height:1px;margin:28px 0 22px;background:#c8a24a;transform:scaleX(0);transform-origin:center;opacity:.9}
-.luxury-intro.fonts-ready .luxury-intro__line{animation:introLine 800ms cubic-bezier(.22,.8,.3,1) 1.8s forwards}
-.luxury-intro__tagline{font-family:"Jost",system-ui,sans-serif;font-size:clamp(11px,2.8vw,15px);font-weight:400;line-height:1.4;color:#f7f2ea;text-transform:uppercase;letter-spacing:.35em;margin-right:-.35em;opacity:0;transform:translateY(10px);will-change:transform,opacity}
-.luxury-intro.fonts-ready .luxury-intro__tagline{animation:introText 800ms cubic-bezier(.22,.8,.3,1) 2.3s forwards}
-.luxury-intro__credit{font-family:"Cormorant Garamond",Georgia,serif;font-size:clamp(10px,2.4vw,13px);line-height:1.4;font-style:italic;color:rgba(247,242,234,.7);letter-spacing:.14em;margin-top:12px;opacity:0;will-change:opacity}
-.luxury-intro.fonts-ready .luxury-intro__credit{animation:introFade 700ms ease-out 2.9s forwards}
-.luxury-intro__skip{position:absolute;left:50%;bottom:max(24px,env(safe-area-inset-bottom));transform:translateX(-50%);border:0;background:transparent;color:rgba(247,242,234,.7);font-family:"Jost",system-ui,sans-serif;font-size:10px;text-transform:uppercase;letter-spacing:.2em;padding:10px 14px;cursor:pointer;opacity:0}
-.luxury-intro.fonts-ready .luxury-intro__skip{animation:introFade 500ms ease-out 1.2s forwards}
-.luxury-intro.is-exiting{animation:introExit 1s cubic-bezier(.77,0,.18,1) forwards}.luxury-intro.is-exiting .luxury-intro__block{animation:introBlockFade 1s ease-out forwards}
-body.intro-exiting .sf-hero .sf-slide-in{animation:heroReveal 900ms cubic-bezier(.22,.8,.3,1) 80ms both}
-@keyframes introGlowIn{from{opacity:0}to{opacity:1}}
-@keyframes introNameTrack{from{letter-spacing:.55em;margin-right:-.55em}to{letter-spacing:.32em;margin-right:-.32em}}
-@keyframes introLetter{to{opacity:1;filter:blur(0);transform:translateY(0)}}
-@keyframes introLogo{to{opacity:1;transform:translateY(0)}}
-@keyframes introLine{to{transform:scaleX(1)}}
-@keyframes introText{to{opacity:1;transform:translateY(0)}}
-@keyframes introFade{to{opacity:1}}
-@keyframes introExit{to{transform:translateY(-100%)}}
-@keyframes introBlockFade{to{opacity:.18}}
-@keyframes heroReveal{from{opacity:.35;transform:translateX(70px)}to{opacity:1;transform:translateX(0)}}
-@media(max-width:600px){.luxury-intro{padding-left:24px;padding-right:24px}.luxury-intro__name{font-size:clamp(34px,9vw,64px);letter-spacing:.24em;margin-right:-.24em}.luxury-intro.fonts-ready .luxury-intro__name{animation-name:introNameTrackMobile}.luxury-intro__name span{filter:blur(6px)}.luxury-intro__line{width:96px;margin-top:24px}.luxury-intro__tagline{letter-spacing:.27em;margin-right:-.27em}.luxury-intro__credit{letter-spacing:.12em}}
-@keyframes introNameTrackMobile{from{letter-spacing:.38em;margin-right:-.38em}to{letter-spacing:.24em;margin-right:-.24em}}
-@media(prefers-reduced-motion:reduce){.luxury-intro__glow{animation:none!important;opacity:.45!important}.luxury-intro__name,.luxury-intro__tagline,.luxury-intro__credit,.luxury-intro__skip,.luxury-intro__logo{filter:none!important;transform:none!important}.luxury-intro__name span{filter:none!important;transform:none!important;opacity:1!important}.luxury-intro__name{animation:introReducedName 600ms ease-out forwards!important}.luxury-intro__tagline{animation:introFade 600ms ease-out forwards!important}.luxury-intro__credit{animation:introFade 600ms ease-out 300ms forwards!important}.luxury-intro__line{display:none}.luxury-intro.is-exiting{animation:introReducedExit 300ms ease-out forwards!important}@keyframes introReducedName{from{opacity:0}to{opacity:1}}@keyframes introReducedExit{to{opacity:0}}}
+/* Intro styling; all motion properties are transform, opacity, and filter. */
+.intro-lock{overflow:hidden!important;overscroll-behavior:none}
+.luxury-intro{position:fixed;inset:0;z-index:2147483647;width:100%;height:100vh;height:100dvh;overflow:hidden;isolation:isolate;display:grid;place-items:center;padding:max(24px,env(safe-area-inset-top)) max(24px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(24px,env(safe-area-inset-left));background:transparent;color:#f4efe6;pointer-events:auto}
+.luxury-intro__curtain{position:absolute;left:0;right:0;z-index:1;height:50%;background:#070c1c;transform:translateY(0)}
+.luxury-intro__curtain--top{top:0}.luxury-intro__curtain--bottom{bottom:0}
+.luxury-intro__glow{position:absolute;z-index:2;inset:0;opacity:0;background:radial-gradient(ellipse at 50% 49%,rgba(216,180,90,.14) 0%,rgba(216,180,90,.055) 25%,transparent 62%);transform:scale(1);pointer-events:none}
+.luxury-intro--ready .luxury-intro__glow{animation:intro-glow-in var(--glow-fade) ease-out both,intro-glow-breathe var(--glow-breathe) ease-in-out var(--glow-fade) infinite alternate}
+.luxury-intro__grain{position:absolute;z-index:3;inset:-50%;opacity:0;pointer-events:none;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.92' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.32'/%3E%3C/svg%3E");background-size:180px 180px}
+.luxury-intro--ready .luxury-intro__grain{animation:intro-grain-in 500ms ease-out forwards}
+.luxury-intro__vertical{position:absolute;z-index:4;left:50%;top:50%;width:1px;height:80px;opacity:0;background:linear-gradient(180deg,rgba(216,180,90,.9),rgba(216,180,90,0));transform:translate(-50%,-50%) scaleY(0);transform-origin:top}
+.luxury-intro--ready .luxury-intro__vertical{animation:intro-vertical var(--vertical-duration) cubic-bezier(.22,1,.36,1) var(--vertical-start) both}
+.luxury-intro__block{position:relative;z-index:5;display:flex;flex-direction:column;align-items:center;text-align:center;width:100%;max-width:900px;will-change:transform,opacity}
+.luxury-intro__name{position:relative;color:#d8b45a;font:600 clamp(34px,9.5vw,72px)/.95 "Cormorant Garamond",Georgia,serif;letter-spacing:.6em;margin-right:-.6em;white-space:nowrap;opacity:1}
+.luxury-intro--ready .luxury-intro__name{animation:intro-spacing var(--spacing-duration) cubic-bezier(.22,1,.36,1) var(--letter-start) both}
+.luxury-intro__name span{display:inline-block;opacity:0;filter:blur(10px);transform:translateY(24px);will-change:transform,opacity,filter}
+.luxury-intro--ready .luxury-intro__name span{animation:intro-letter var(--letter-duration) cubic-bezier(.22,1,.36,1) calc(var(--letter-start) + var(--letter-index)*var(--letter-stagger)) both}
+.luxury-intro__name:after{content:"";position:absolute;inset:-15% -3%;pointer-events:none;opacity:0;background:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.2) 49%,transparent 64%);transform:translateX(-120%);mix-blend-mode:screen}
+.luxury-intro--ready .luxury-intro__name:after{animation:intro-sweep var(--sweep-duration) ease-in-out var(--sweep-start) both}
+.luxury-intro__logo{display:block;width:auto;max-width:min(360px,76vw);max-height:160px;object-fit:contain;opacity:0;transform:translateY(12px);will-change:transform,opacity}
+.luxury-intro--ready .luxury-intro__logo{animation:intro-logo 900ms cubic-bezier(.22,1,.36,1) var(--letter-start) both}
+.luxury-intro__rule{position:relative;width:min(140px,40vw);height:1px;margin:27px 0 22px;background:rgba(216,180,90,.88);transform:scaleX(0);transform-origin:center;opacity:0}
+.luxury-intro--ready .luxury-intro__rule{animation:intro-rule var(--line-duration) cubic-bezier(.22,1,.36,1) var(--line-start) both}
+.luxury-intro__rule i{position:absolute;left:50%;top:50%;width:5px;height:5px;background:#d8b45a;transform:translate(-50%,-50%) rotate(45deg);box-shadow:0 0 0 4px #070c1c}
+.luxury-intro__tagline{max-width:100%;font:400 clamp(10px,2.6vw,14px)/1.5 "Jost",system-ui,sans-serif;color:#f4efe6;text-transform:uppercase;letter-spacing:.38em;margin-right:-.38em;opacity:0;transform:translateY(12px);will-change:transform,opacity}
+.luxury-intro--ready .luxury-intro__tagline{animation:intro-rise var(--tagline-duration) cubic-bezier(.22,1,.36,1) var(--tagline-start) both}
+.luxury-intro__credit{margin-top:13px;font:italic 500 clamp(11px,2.8vw,15px)/1.4 "Cormorant Garamond",Georgia,serif;color:rgba(244,239,230,.7);letter-spacing:.12em;opacity:0;will-change:opacity}
+.luxury-intro--ready .luxury-intro__credit{animation:intro-fade var(--credit-duration) ease-out var(--credit-start) both}
+.luxury-intro__progress{position:absolute;z-index:6;left:0;right:0;bottom:0;height:1px;background:rgba(216,180,90,.12)}
+.luxury-intro__progress i{display:block;width:100%;height:100%;background:#d8b45a;transform:scaleX(0);transform-origin:left;opacity:.8}
+.luxury-intro--ready .luxury-intro__progress i{animation:intro-progress 4s linear forwards}
+.luxury-intro__skip{position:absolute;z-index:7;left:50%;bottom:max(24px,env(safe-area-inset-bottom));min-width:70px;min-height:44px;padding:10px 15px;border:0;border-radius:999px;background:transparent;color:rgba(244,239,230,.7);font:500 10px "Jost",system-ui,sans-serif;text-transform:uppercase;letter-spacing:.2em;opacity:0;transform:translate(-50%,8px);cursor:pointer;will-change:transform,opacity}
+.luxury-intro--ready .luxury-intro__skip{animation:intro-skip var(--skip-duration) ease-out var(--skip-start) both}
+.intro-revealing .sf-hero .sf-copy,.intro-revealing .sf-hero .sf-collection-panel,.intro-revealing .sf-head,.intro-revealing .sf-hero-bg{animation:intro-hero-enter 850ms cubic-bezier(.22,.8,.3,1) both}
+.intro-revealing .sf-hero .sf-collection-panel{animation-delay:80ms}
+.intro-revealing .sf-head{animation-delay:160ms}
+.intro-revealing .sf-hero-bg{animation-delay:0ms}
+@keyframes intro-glow-in{to{opacity:1}}
+@keyframes intro-glow-breathe{to{transform:scale(1.15)}}
+@keyframes intro-grain-in{to{opacity:.04}}
+@keyframes intro-vertical{0%{opacity:0;transform:translate(-50%,-50%) scaleY(0)}35%{opacity:.9}100%{opacity:0;transform:translate(-50%,-50%) scaleY(1)}}
+@keyframes intro-spacing{from{letter-spacing:.6em;margin-right:-.6em}to{letter-spacing:.32em;margin-right:-.32em}}
+@keyframes intro-letter{to{opacity:1;filter:blur(0);transform:translateY(0)}}
+@keyframes intro-sweep{0%{opacity:0;transform:translateX(-120%)}25%{opacity:1}100%{opacity:0;transform:translateX(120%)}}
+@keyframes intro-logo{to{opacity:1;transform:translateY(0)}}
+@keyframes intro-rule{to{opacity:1;transform:scaleX(1)}}
+@keyframes intro-rise{to{opacity:1;transform:translateY(0)}}
+@keyframes intro-fade{to{opacity:1}}
+@keyframes intro-skip{to{opacity:1;transform:translate(-50%,0)}}
+@keyframes intro-progress{to{transform:scaleX(1)}}
+@keyframes intro-hero-enter{from{opacity:0;transform:translate3d(38px,0,0)}to{opacity:1;transform:translate3d(0,0,0)}}
+.luxury-intro--reduced .luxury-intro__glow,.luxury-intro--reduced .luxury-intro__grain,.luxury-intro--reduced .luxury-intro__vertical,.luxury-intro--reduced .luxury-intro__rule,.luxury-intro--reduced .luxury-intro__progress{display:none}
+.luxury-intro--reduced .luxury-intro__name{letter-spacing:.24em;margin-right:-.24em;opacity:0;animation:intro-reduced-fade 600ms ease-out forwards}
+.luxury-intro--reduced .luxury-intro__name span{filter:none;transform:none;opacity:1;will-change:auto}
+.luxury-intro--reduced .luxury-intro__name:after{display:none}
+.luxury-intro--reduced .luxury-intro__tagline,.luxury-intro--reduced .luxury-intro__credit{opacity:0;transform:none;animation:intro-reduced-fade 600ms ease-out forwards}
+.luxury-intro--reduced .luxury-intro__skip{opacity:1;transform:translateX(-50%);animation:none}
+@keyframes intro-reduced-fade{to{opacity:1}}
+@media(max-width:767px){.luxury-intro__name span{filter:blur(6px)}.luxury-intro__name{font-size:clamp(34px,9.5vw,72px)}.luxury-intro__tagline{letter-spacing:clamp(.14em,2.2vw,.28em);margin-right:clamp(-.28em,-2.2vw,-.14em)}.luxury-intro__block{max-width:100%}.luxury-intro__logo{max-width:min(300px,76vw);max-height:130px}}
+@media(max-width:380px){.luxury-intro{padding-left:24px;padding-right:24px}.luxury-intro__name{font-size:clamp(34px,9.5vw,54px);letter-spacing:.22em;margin-right:-.22em}.luxury-intro--ready .luxury-intro__name{animation-name:intro-spacing-small}.luxury-intro__tagline{letter-spacing:.16em;margin-right:-.16em}}
+@keyframes intro-spacing-small{from{letter-spacing:.38em;margin-right:-.38em}to{letter-spacing:.22em;margin-right:-.22em}}
+@media(max-width:767px){.luxury-intro--ready .luxury-intro__name{animation-name:intro-name-scale;transform-origin:center}.luxury-intro--ready .luxury-intro__name span{filter:blur(6px)}@keyframes intro-name-scale{from{transform:scaleX(.82)}to{transform:scaleX(1)}}}
+@media(orientation:landscape) and (max-height:500px){.luxury-intro{padding-top:16px;padding-bottom:16px}.luxury-intro__name{font-size:clamp(34px,8vh,54px)}.luxury-intro__rule{margin:12px 0}.luxury-intro__credit{margin-top:5px}.luxury-intro__skip{bottom:max(8px,env(safe-area-inset-bottom))}}
+@media(prefers-reduced-motion:reduce){.luxury-intro--ready .luxury-intro__glow,.luxury-intro--ready .luxury-intro__grain,.luxury-intro--ready .luxury-intro__vertical,.luxury-intro--ready .luxury-intro__name,.luxury-intro--ready .luxury-intro__name span,.luxury-intro--ready .luxury-intro__name:after,.luxury-intro--ready .luxury-intro__logo,.luxury-intro--ready .luxury-intro__rule,.luxury-intro--ready .luxury-intro__tagline,.luxury-intro--ready .luxury-intro__credit,.luxury-intro--ready .luxury-intro__skip,.luxury-intro--ready .luxury-intro__progress i{animation:none!important;transition:none!important;filter:none!important;transform:none!important;will-change:auto!important}.luxury-intro--ready .luxury-intro__name,.luxury-intro--ready .luxury-intro__tagline{opacity:1}.luxury-intro--ready .luxury-intro__credit{opacity:.7}.luxury-intro--ready .luxury-intro__name span{opacity:1}}
+@media(prefers-reduced-motion:reduce){.intro-revealing .sf-hero .sf-copy,.intro-revealing .sf-hero .sf-collection-panel,.intro-revealing .sf-head,.intro-revealing .sf-hero-bg{animation:none!important}}

@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 
 export const money = (n, cur) => (cur || "PKR") + " " + Number(n || 0).toLocaleString("en-PK");
-export const onSale = (p) => p.salePrice > 0 && p.salePrice < p.price;
+export const onSale = (p) => p?.saleEnabled !== false && Number(p?.salePrice) > 0 && Number(p.salePrice) < Number(p?.price);
 export const soldOut = (p) => !(p.stock > 0);
 export const uid = (x) => x + Date.now().toString(36) + Math.floor(Math.random() * 99);
 export const pct = (p) => Math.round((1 - p.salePrice / p.price) * 100);
@@ -17,10 +17,10 @@ export function Em({ text }) {
 }
 
 /* product / banner picture, with a gold "M" placeholder when there is no image */
-export function Pic({ src, label }) {
+export function Pic({ src, label, style }) {
   const [bad, setBad] = useState(false);
   useEffect(() => setBad(false), [src]);
-  if (src && !bad) return <img src={src} alt={label || ""} loading="lazy" onError={() => setBad(true)} />;
+  if (src && !bad) return <img src={src} alt={label || ""} style={style} loading="lazy" onError={() => setBad(true)} />;
   return <div className="mono"><b>M</b>{label && <span>{label}</span>}</div>;
 }
 

@@ -34,7 +34,7 @@ export default function App() {
   return (
     <>
       <ScrollManager />
-      {location.pathname === "/" && ready && <LuxuryIntro settings={site} />}
+      {ready && <LuxuryIntro settings={site} initiallyOnHome={location.pathname === "/"} />}
       <Routes>
         <Route path="/" element={<Store />} />
         <Route path="/collection" element={<Collection />} />

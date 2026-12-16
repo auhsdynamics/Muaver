@@ -18,7 +18,16 @@ export function StoreProvider({ children }) {
   useEffect(() => {
     if (!db) return;
     const u1 = onSnapshot(doc(db, "settings", "site"), (snap) => {
-      if (snap.exists()) { setSettings({ ...SEED_SETTINGS, ...snap.data() }); setLive(true); }
+      if (snap.exists()) {
+        const data = snap.data();
+        setSettings({
+          ...SEED_SETTINGS,
+          ...data,
+          brand: { ...SEED_SETTINGS.brand, ...(data.brand || {}) },
+          intro: { ...SEED_SETTINGS.intro, ...(data.intro || {}) },
+        });
+        setLive(true);
+      }
       setReady(true);
     }, () => setReady(true));
     const u2 = onSnapshot(collection(db, "products"), (snap) => {

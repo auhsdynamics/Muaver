@@ -6,6 +6,7 @@ import { StoreProvider } from "./lib/StoreContext.jsx";
 import { AuthProvider } from "./lib/AuthContext.jsx";
 import "./styles.css";
 import "./storefront.css";
+import "./luxury-storefront.css";
 import "./luxury-intro.css";
 
 createRoot(document.getElementById("root")).render(

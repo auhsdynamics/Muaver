@@ -16,6 +16,16 @@ function Gate({ title, children }) {
   );
 }
 
+function authErrorMessage(code) {
+  if (code === "auth/unauthorized-domain") return "This deployed domain is not authorized in Firebase. Add it under Authentication → Settings → Authorized domains, then reload.";
+  if (code === "auth/operation-not-allowed") return "Email/password sign-in is disabled. Enable it under Firebase Authentication → Sign-in method.";
+  if (["auth/invalid-credential", "auth/user-not-found", "auth/wrong-password", "auth/invalid-email"].includes(code)) return "Email or password is incorrect. Check the Firebase Authentication user account.";
+  if (code === "auth/network-request-failed") return "Could not reach Firebase. Check the connection and try again.";
+  if (code === "auth/too-many-requests") return "Firebase temporarily blocked sign-in attempts. Wait a little, then try again.";
+  if (code === "auth/invalid-api-key" || code === "auth/api-key-not-valid") return "The deployed app has an invalid Firebase web configuration. Check the VITE_FIREBASE_* build variables.";
+  return "Firebase sign-in failed (" + (code || "unknown error") + "). Check the Firebase configuration and try again.";
+}
+
 function Login({ login, error }) {
   const [email, setEmail] = useState("");
   const [pw, setPw] = useState("");
@@ -24,7 +34,7 @@ function Login({ login, error }) {
   const submit = async (e) => {
     e.preventDefault();
     setBusy(true); setErr("");
-    try { await login(email.trim(), pw); } catch (er) { setErr("Wrong email or password."); }
+    try { await login(email.trim(), pw); } catch (er) { setErr(authErrorMessage(er?.code)); }
     setBusy(false);
   };
   return (
@@ -43,7 +53,7 @@ function Login({ login, error }) {
 
 export default function AdminPage() {
   const { settings, products, ready } = useStore();
-  const { user, isAdmin, ready: authReady, login, logout } = useAuth();
+  const { user, isAdmin, ready: authReady, authError, login, logout } = useAuth();
   const [draft, setDraft] = useState(null);
   const [base, setBase] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -94,7 +104,9 @@ export default function AdminPage() {
   if (!isAdmin) {
     return (
       <Gate title="This account is not an admin">
-        <p className="hint">Signed in as {user.email}. To make this account an admin, create a document in Firestore at <b>admins/{user.uid}</b> (any field), then reload this page.</p>
+        {authError
+          ? <p className="hint">Signed in as {user.email}, but Firebase could not verify admin access ({authError}). Confirm the deployed Firestore rules allow reading the signed-in user’s admin document.</p>
+          : <p className="hint">Signed in as {user.email}. To grant access, create a Firestore document at <b>admins/{user.uid}</b> (any field), then reload this page.</p>}
         <button className="btn ghost" onClick={logout}>Sign out</button>
       </Gate>
     );

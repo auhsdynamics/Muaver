@@ -63,10 +63,13 @@ const Field = ({ label, hint, full, children }) => <label className={"f" + (full
 const Toggle = ({ label, checked, onChange }) => <label className="tgl"><input type="checkbox" checked={!!checked} onChange={(e) => onChange(e.target.checked)} />{label}</label>;
 
 function ProductSheet({ init, cats, onSave, onClose }) {
-  const [p, setP] = useState(init);
+  const [p, setP] = useState(() => ({
+    ...init,
+    saleEnabled: init.saleEnabled ?? (Number(init.salePrice) > 0 && Number(init.salePrice) < Number(init.price)),
+  }));
   const set = (k, v) => setP((x) => ({ ...x, [k]: v }));
   const num = (k) => (e) => set(k, e.target.value === "" ? 0 : Math.max(0, Number(e.target.value)));
-  const ok = p.name.trim() && p.price > 0;
+  const ok = p.name.trim();
   return (
     <div className="drawer-form" onClick={onClose}>
       <div className="sheet" onClick={(e) => e.stopPropagation()} role="dialog" aria-label="Product form">
@@ -76,8 +79,9 @@ function ProductSheet({ init, cats, onSave, onClose }) {
             <Field label="Product name" full><input id="pf-name" value={p.name} onChange={(e) => set("name", e.target.value)} /></Field>
             <Field label="Category"><select id="pf-cat" value={p.category} onChange={(e) => set("category", e.target.value)}>{cats.map((c) => <option key={c}>{c}</option>)}</select></Field>
             <Field label="Size"><input id="pf-size" value={p.size} onChange={(e) => set("size", e.target.value)} placeholder="50 ml" /></Field>
-            <Field label="Price"><input id="pf-price" type="number" min="0" value={p.price || ""} onChange={num("price")} /></Field>
-            <Field label="Sale price" hint="Leave 0 for no sale. Must be lower than price."><input id="pf-sale" type="number" min="0" value={p.salePrice || ""} onChange={num("salePrice")} /></Field>
+            <Field label="Original price (crossed out)"><input id="pf-price" type="number" min="0" value={p.price || ""} onChange={num("price")} /></Field>
+            <Field label="Current / sale price" hint="Used as the current price when discounts are enabled; it must be below the original price."><input id="pf-sale" type="number" min="0" value={p.salePrice || ""} onChange={num("salePrice")} disabled={!p.saleEnabled} /></Field>
+            <div className="f full"><Toggle label="Enable discount: show current price and cross out original price" checked={p.saleEnabled} onChange={(v) => set("saleEnabled", v)} /></div>
             <Field label="Stock" hint="0 shows Sold out."><input id="pf-stock" type="number" min="0" value={p.stock === 0 ? "0" : p.stock || ""} onChange={num("stock")} /></Field>
             <div className="f" style={{ alignContent: "end", gap: 10 }}>
               <Toggle label="Limited edition badge" checked={p.limited} onChange={(v) => set("limited", v)} />
@@ -90,13 +94,13 @@ function ProductSheet({ init, cats, onSave, onClose }) {
             <ImageField label="Product image" value={p.image} onChange={(v) => set("image", v)} note="Square or 4:5 photos on a plain background look best. Without an image, a gold M placeholder is shown." />
           </div>
         </div>
-        <div className="ft"><button className="btn ghost" onClick={onClose}>Cancel</button><button className="btn" disabled={!ok} onClick={() => onSave({ ...p, name: p.name.trim() })}>Save product</button></div>
+        <div className="ft"><button className="btn ghost" onClick={onClose}>Cancel</button><button className="btn" disabled={!ok} onClick={() => onSave({ ...p, name: p.name.trim(), saleEnabled: !!p.saleEnabled })}>Save product</button></div>
       </div>
     </div>
   );
 }
 
-const blankProduct = (cat) => ({ id: uid("p"), name: "", category: cat, price: 0, salePrice: 0, size: "50 ml", top: "", heart: "", base: "", description: "", image: "", limited: false, isNew: false, stock: 10 });
+const blankProduct = (cat) => ({ id: uid("p"), name: "", category: cat, price: 0, salePrice: 0, saleEnabled: false, size: "50 ml", top: "", heart: "", base: "", description: "", image: "", limited: false, isNew: false, stock: 10 });
 
 function Dashboard({ s, go }) {
   const sale = s.products.filter(onSale).length;
@@ -278,13 +282,14 @@ function SettingsAdmin({ s, upd }) {
         </div>
       </div>
       <div className="panel">
-        <h3>Luxury intro</h3><p className="hint">The fullscreen opening shown once per browser session on the homepage.</p>
+        <h3>Luxury intro</h3><p className="hint">The fullscreen opening on the first homepage visit in a session, or on every fresh visit.</p>
         <div className="form">
           <div className="f full"><Toggle label="Show luxury intro" checked={s.intro?.enabled !== false} onChange={(v) => upd((x) => { x.intro = x.intro || {}; x.intro.enabled = v; })} /></div>
-          <Field label="Intro brand name"><input id="in-n" value={s.intro?.name || "MUAVER"} onChange={(e) => upd((x) => { x.intro = x.intro || {}; x.intro.name = e.target.value; })} /></Field>
-          <Field label="Intro tagline"><input id="in-t" value={s.intro?.tagline || "Crafted For Distinction"} onChange={(e) => upd((x) => { x.intro = x.intro || {}; x.intro.tagline = e.target.value; })} /></Field>
+          <div className="f full"><Toggle label="Play on every visit (otherwise once per session)" checked={s.intro?.repeatMode === "visit"} onChange={(v) => upd((x) => { x.intro = x.intro || {}; x.intro.repeatMode = v ? "visit" : "session"; })} /></div>
+          <Field label="Intro brand name"><input id="in-n" value={s.intro?.name ?? s.brand.name} onChange={(e) => upd((x) => { x.intro = x.intro || {}; x.intro.name = e.target.value; })} /></Field>
+          <Field label="Intro tagline"><input id="in-t" value={s.intro?.tagline ?? s.brand.tagline} onChange={(e) => upd((x) => { x.intro = x.intro || {}; x.intro.tagline = e.target.value; })} /></Field>
           <Field label="Credit line" full><input id="in-c" value={s.intro?.credit || "By Ashar Ul Haq Siddiqui"} onChange={(e) => upd((x) => { x.intro = x.intro || {}; x.intro.credit = e.target.value; })} /></Field>
-          <ImageField label="Intro logo (optional)" value={s.intro?.logo || ""} onChange={(v) => upd((x) => { x.intro = x.intro || {}; x.intro.logo = v; })} note="If set, this logo replaces the animated MUAVER letters." />
+          <ImageField label="Intro logo (optional)" value={s.intro?.logo || s.brand.logo || ""} onChange={(v) => upd((x) => { x.intro = x.intro || {}; x.intro.logo = v; })} note="If a logo URL is set, it replaces the animated letters." />
         </div>
       </div>
     </>
