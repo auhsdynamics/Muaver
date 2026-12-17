@@ -1,4 +1,6 @@
 import React, { useState, useEffect, useMemo, useRef } from "react";
+import { addDoc, collection, serverTimestamp } from "firebase/firestore";
+import { db, demoMode } from "../firebase.js";
 import { A, Em, Pic, money, onSale, soldOut, pct, waLink } from "../lib/helpers.jsx";
 
 /* ---------------- STOREFRONT ---------------- */
@@ -339,11 +341,53 @@ export function ProductPage({ id, s, add, wishes, toggleWish }) {
 }
 
 export function Cart({ s, cart, setCart, onClose }) {
+  const [checkout, setCheckout] = useState(false);
+  const [customer, setCustomer] = useState({ name: "", phone: "", address: "" });
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
   const rows = cart.map((c) => ({ ...c, p: s.products.find((x) => x.id === c.id) })).filter((r) => r.p);
   const total = rows.reduce((a, r) => a + priceOf(r.p) * r.qty, 0);
   const setQty = (id, d) => setCart(cart.map((c) => (c.id === id ? { ...c, qty: c.qty + d } : c)).filter((c) => c.qty > 0));
   const hasUnpriced = rows.some((r) => !r.p.price);
-  const msg = "Hello " + brandName(s) + ", I would like to order:\n" + rows.map((r) => "- " + perfumeName(r.p) + " (" + r.p.size + ") x" + r.qty).join("\n") + "\nTotal: " + (hasUnpriced ? (s.currency || "PKR") + " [price to confirm]" : money(total, s.currency));
+  const submitOrder = async (e) => {
+    e.preventDefault();
+    if (!rows.length || busy) return;
+    setBusy(true); setError("");
+    const order = {
+      customer: { name: customer.name.trim(), phone: customer.phone.trim(), address: customer.address.trim() },
+      items: rows.map((r) => ({ id: r.p.id, name: perfumeName(r.p), size: r.p.size || "", quantity: r.qty, unitPrice: priceOf(r.p) || 0 })),
+      total, currency: s.currency || "PKR", status: "pending", createdAt: new Date().toISOString(),
+    };
+    const waWindow = s.contact.whatsapp ? window.open("about:blank", "_blank") : null;
+    try {
+      let orderId;
+      if (db && !demoMode) {
+        const saved = await addDoc(collection(db, "orders"), { ...order, createdAt: serverTimestamp() });
+        orderId = saved.id;
+      } else {
+        orderId = "local-" + Date.now().toString(36);
+        const key = "muaver-local-orders-v1";
+        const existing = JSON.parse(localStorage.getItem(key) || "[]");
+        existing.unshift({ ...order, id: orderId });
+        localStorage.setItem(key, JSON.stringify(existing));
+        window.dispatchEvent(new Event("muaver-orders-updated"));
+      }
+      const message = "Hello " + brandName(s) + ", I would like to order (" + orderId + "):\n" + order.items.map((item) => "- " + item.name + " (" + item.size + ") x" + item.quantity).join("\n") + "\nTotal: " + (hasUnpriced ? order.currency + " [price to confirm]" : money(total, s.currency)) + "\n\nCustomer: " + (order.customer.name || "Not provided") + "\nPhone: " + order.customer.phone + "\nDelivery address: " + order.customer.address;
+      if (s.contact.whatsapp) {
+        const url = waLink(s.contact.whatsapp, message);
+        if (waWindow) waWindow.location.href = url;
+        else window.location.href = url;
+      }
+      setCart([]);
+      setCustomer({ name: "", phone: "", address: "" });
+      setCheckout(false);
+      if (!s.contact.whatsapp) setError("Order saved, but the store WhatsApp number is not configured in Admin → Store and contact.");
+    } catch (err) {
+      if (waWindow) waWindow.close();
+      setError("Order could not be saved: " + (err?.code || err?.message || "check Firebase settings and Firestore rules"));
+    }
+    setBusy(false);
+  };
   return (
     <>
       <div className="sf-overlay" onClick={onClose} />
@@ -359,11 +403,23 @@ export function Cart({ s, cart, setCart, onClose }) {
               <div className="sf-num">{r.p.price ? money(priceOf(r.p) * r.qty, s.currency) : (s.currency || "PKR") + " [price]"}</div>
             </div>
           ))}
+          {checkout && <form id="sf-checkout" onSubmit={submitOrder} style={{ display: "grid", gap: 12, paddingTop: 16 }}>
+            <h4 style={{ margin: 0 }}>Delivery details</h4>
+            <label className="f">Full name<input autoComplete="name" value={customer.name} onChange={(e) => setCustomer({ ...customer, name: e.target.value })} /></label>
+            <label className="f">Phone / WhatsApp number<input type="tel" autoComplete="tel" inputMode="tel" value={customer.phone} onChange={(e) => setCustomer({ ...customer, phone: e.target.value })} required /></label>
+            <label className="f">Delivery address<textarea autoComplete="street-address" value={customer.address} onChange={(e) => setCustomer({ ...customer, address: e.target.value })} required rows="3" /></label>
+            {error && <small role="alert" style={{ color: "#a32929" }}>{error}</small>}
+            {demoMode && <small className="sf-muted">Demo mode: this order is saved only in this browser. Configure Firebase to share it with the admin on other devices.</small>}
+          </form>}
         </div>
         <footer>
           <div className="sf-total"><span>Total</span><b>{hasUnpriced ? (s.currency || "PKR") + " [price]" : money(total, s.currency)}</b></div>
-          <A className="sf-btn" style={rows.length ? null : { pointerEvents: "none", opacity: 0.45 }} href={waLink(s.contact.whatsapp, msg)} target="_blank" rel="noopener">Send order on WhatsApp</A>
-          <div className="sf-muted" style={{ textAlign: "center", fontSize: 12 }}>We confirm price and delivery on WhatsApp.</div>
+          {!checkout ? <button className="sf-btn" disabled={!rows.length} onClick={() => { setError(""); setCheckout(true); }}>Continue to delivery details</button> : <>
+            <button className="sf-btn" type="submit" form="sf-checkout" disabled={!rows.length || busy}>{busy ? "Saving order…" : "Place order and continue to WhatsApp"}</button>
+            <button className="sf-link" type="button" onClick={() => setCheckout(false)}>Back to bag</button>
+          </>}
+          {!checkout && <div className="sf-muted" style={{ textAlign: "center", fontSize: 12 }}>Phone number and delivery address are required to place an order.</div>}
+          {error && !checkout && <small role="alert" style={{ color: "#a32929" }}>{error}</small>}
         </footer>
       </aside>
     </>

@@ -2501,3 +2501,30 @@ td .acts {
     padding-bottom: 56px
   }
 }
+
+.print-order { display: none; }
+.adm-notice {
+  padding: 12px 18px;
+  color: #4a2d0b;
+  background: #fff1d6;
+  border-bottom: 1px solid #e8c98f;
+  font-size: 13px;
+}
+@media print {
+  body * { visibility: hidden !important; }
+  .print-order, .print-order * { visibility: visible !important; }
+  .print-order {
+    display: block !important;
+    position: absolute;
+    inset: 0 auto auto 0;
+    width: 100%;
+    padding: 28px;
+    color: #111;
+    background: #fff;
+    font: 14px/1.5 Arial, sans-serif;
+  }
+  .print-order h1 { font-size: 24px; }
+  .print-order h2 { margin-top: 24px; font-size: 17px; }
+  .print-order table { width: 100%; border-collapse: collapse; }
+  .print-order th, .print-order td { border: 1px solid #999; padding: 8px; text-align: left; }
+}

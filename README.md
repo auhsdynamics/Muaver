@@ -3,8 +3,8 @@
 Website: React (Vite) + Firebase (Firestore, Authentication, Storage, Hosting).
 Built by AUHS Dynamics.
 
-- Customers see the store at `/`. Orders go to WhatsApp.
-- Admin dashboard is at `/admin` (products, banners, announcement bar, story, SEO, contact).
+- Customers see the store at `/`. Checkout requires a phone number and delivery address, saves the order, then opens WhatsApp with the order details.
+- Admin dashboard is at `/admin` (products, orders, banners, announcement bar, story, SEO, contact). Orders can be updated and printed.
 - All content lives in Firestore. Until you press **Publish changes** the first time,
   the website shows the sample content from `src/data/seed.js`.
 
@@ -49,6 +49,7 @@ The rules let everyone read the store, and only admins write.
 1. Open `/admin`, sign in with the email and password from step 4.
 2. Fix your real WhatsApp number, logo, banners, story and SEO text.
 3. Press **Publish changes**. Your changes are saved to Firestore and go live for all customers.
+4. Deploy the updated `firestore.rules` so customer order submissions can be created and admins can read/manage them.
 
 ## SEO notes
 
@@ -72,4 +73,5 @@ The rules let everyone read the store, and only admins write.
 
 - Never share your admin password. The `/admin` page is protected by Firebase sign in and the
   rules, not by hiding the link.
-- Orders are sent as WhatsApp messages. There is no online payment or order list yet.
+- Firebase must be configured for store changes and customer orders to sync across devices. Without Firebase, admin changes and orders are saved in that browser only; the admin panel displays this limitation.
+- Orders are not payments. Customers submit their phone and delivery address, the order is stored in Firestore, and WhatsApp opens with the order information for confirmation.

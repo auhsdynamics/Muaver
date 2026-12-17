@@ -296,13 +296,58 @@ function SettingsAdmin({ s, upd }) {
   );
 }
 
+function orderDate(value) {
+  const date = value?.toDate ? value.toDate() : new Date(value || Date.now());
+  return Number.isNaN(date.getTime()) ? "Date unavailable" : date.toLocaleString();
+}
+
+function OrdersAdmin({ orders, updateOrder, ordersError, onPrint }) {
+  return <div className="panel">
+    <h3>Customer orders</h3>
+    <p className="hint">Orders are saved here before the customer continues to WhatsApp. Latest 100 orders are shown.</p>
+    {ordersError && <p className="hint" role="alert" style={{ color: "var(--danger)" }}>{ordersError}</p>}
+    {!orders.length ? <p className="hint">No orders yet.</p> : <div className="tbl-wrap"><table>
+      <thead><tr><th>Order</th><th>Customer</th><th>Items</th><th>Total</th><th>Status</th><th></th></tr></thead>
+      <tbody>{orders.map((order) => <tr key={order.id}>
+        <td><b>{order.id}</b><br /><small>{orderDate(order.createdAt)}</small></td>
+        <td>{order.customer?.name || "Customer"}<br /><a href={"tel:" + (order.customer?.phone || "")}>{order.customer?.phone}</a><br /><small>{order.customer?.address}</small></td>
+        <td>{(order.items || []).map((item, i) => <div key={item.id + "-" + i}>{item.name} ({item.size}) × {item.quantity}</div>)}</td>
+        <td>{order.currency || "PKR"} {Number(order.total || 0).toLocaleString("en-PK")}</td>
+        <td><select aria-label={"Order status " + order.id} value={order.status || "pending"} onChange={(e) => updateOrder(order.id, e.target.value)}>
+          {["pending", "confirmed", "completed", "cancelled"].map((status) => <option key={status} value={status}>{status}</option>)}
+        </select></td>
+        <td><button className="btn ghost small" onClick={() => onPrint(order)}>Print</button></td>
+      </tr>)}</tbody>
+    </table></div>}
+  </div>;
+}
+
+function PrintableOrder({ order }) {
+  if (!order) return null;
+  return <article className="print-order">
+    <h1>MUAVÉR — Order</h1><p><b>Order ID:</b> {order.id}</p><p><b>Order date:</b> {orderDate(order.createdAt)}</p>
+    <h2>Customer</h2><p>{order.customer?.name || "Customer"}</p><p><b>Phone:</b> {order.customer?.phone}</p><p><b>Delivery address:</b> {order.customer?.address}</p>
+    <h2>Items</h2><table><thead><tr><th>Product</th><th>Size</th><th>Qty</th><th>Unit price</th></tr></thead><tbody>
+      {(order.items || []).map((item, i) => <tr key={item.id + "-" + i}><td>{item.name}</td><td>{item.size}</td><td>{item.quantity}</td><td>{order.currency || "PKR"} {Number(item.unitPrice || 0).toLocaleString("en-PK")}</td></tr>)}
+    </tbody></table><h2>Total: {order.currency || "PKR"} {Number(order.total || 0).toLocaleString("en-PK")}</h2><p><b>Status:</b> {order.status || "pending"}</p>
+  </article>;
+}
+
 const TABS = [
-  ["dashboard", "Dashboard", "grid"], ["products", "Products", "box"], ["banners", "Banners", "image"],
+  ["dashboard", "Dashboard", "grid"], ["orders", "Orders", "box"], ["products", "Products", "box"], ["banners", "Banners", "image"],
   ["announce", "Announcement bar", "mega"], ["story", "Story", "book"], ["settings", "Store and contact", "cog"],
 ];
 
-export function AdminShell({ s, upd, dirty, publish, discard, canEdit, busy }) {
+export function AdminShell({ s, upd, dirty, publish, discard, canEdit, busy, orders = [], updateOrder, ordersError }) {
   const [tab, setTab] = useState("dashboard");
+  const [printOrder, setPrintOrder] = useState(null);
+  useEffect(() => {
+    if (!printOrder) return;
+    const afterPrint = () => setPrintOrder(null);
+    window.addEventListener("afterprint", afterPrint, { once: true });
+    window.print();
+    return () => window.removeEventListener("afterprint", afterPrint);
+  }, [printOrder]);
   if (canEdit === false) {
     return (
       <div className="gate"><div className="panel">
@@ -332,6 +377,7 @@ export function AdminShell({ s, upd, dirty, publish, discard, canEdit, busy }) {
         </div></div>
         <div className="wrap page">
           {tab === "dashboard" && <Dashboard s={s} go={setTab} />}
+          {tab === "orders" && <OrdersAdmin orders={orders} updateOrder={updateOrder} ordersError={ordersError} onPrint={setPrintOrder} />}
           {tab === "products" && <ProductsAdmin s={s} upd={upd} />}
           {tab === "banners" && <BannersAdmin s={s} upd={upd} />}
           {tab === "announce" && <AnnounceAdmin s={s} upd={upd} />}
@@ -339,6 +385,7 @@ export function AdminShell({ s, upd, dirty, publish, discard, canEdit, busy }) {
           {tab === "settings" && <SettingsAdmin s={s} upd={upd} />}
         </div>
       </main>
+      <PrintableOrder order={printOrder} />
     </div>
   );
 }

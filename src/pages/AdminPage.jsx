@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo } from "react";
-import { doc, collection, writeBatch } from "firebase/firestore";
+import { doc, collection, writeBatch, onSnapshot, query, orderBy, limit, updateDoc, serverTimestamp } from "firebase/firestore";
 import { db, configured, demoMode } from "../firebase.js";
 import { useStore } from "../lib/StoreContext.jsx";
 import { useAuth } from "../lib/AuthContext.jsx";
@@ -52,12 +52,32 @@ function Login({ login, error }) {
 }
 
 export default function AdminPage() {
-  const { settings, products, ready } = useStore();
+  const { settings, products, ready, dataError, saveLocalStore } = useStore();
   const { user, isAdmin, ready: authReady, authError, login, logout } = useAuth();
   const [draft, setDraft] = useState(null);
   const [base, setBase] = useState(null);
   const [busy, setBusy] = useState(false);
   const [toast, setToast] = useState(null);
+  const [orders, setOrders] = useState([]);
+  const [ordersError, setOrdersError] = useState("");
+
+  useEffect(() => {
+    if (!isAdmin) return;
+    const readLocalOrders = () => {
+      try { setOrders(JSON.parse(localStorage.getItem("muaver-local-orders-v1") || "[]")); }
+      catch { setOrders([]); }
+    };
+    if (demoMode) {
+      readLocalOrders();
+      window.addEventListener("muaver-orders-updated", readLocalOrders);
+      return () => window.removeEventListener("muaver-orders-updated", readLocalOrders);
+    }
+    const q = query(collection(db, "orders"), orderBy("createdAt", "desc"), limit(100));
+    return onSnapshot(q, (snap) => {
+      setOrders(snap.docs.map((d) => ({ ...d.data(), id: d.id })));
+      setOrdersError("");
+    }, (error) => setOrdersError("Could not load orders: " + (error?.code || "check orders Firestore rules")));
+  }, [isAdmin]);
 
   // copy the live content into an editable draft once the admin is confirmed
   useEffect(() => {
@@ -75,8 +95,9 @@ export default function AdminPage() {
     setBusy(true);
     try {
       if (demoMode) {
+        saveLocalStore(draft);
         setBase(clone(draft));
-        say("Demo published locally. Refreshing or reopening the browser resets demo changes.");
+        say("Saved on this browser. Add Firebase configuration to sync changes across devices and customers.");
         setBusy(false);
         return;
       }
@@ -94,9 +115,22 @@ export default function AdminPage() {
       setBase(clone(draft));
       say("Published. Your website is updated.");
     } catch (e) {
-      say(e && e.code === "permission-denied" ? "Permission denied. Check the Firestore rules and the admins document." : "Could not publish. Please try again.", true);
+      say(e && e.code === "permission-denied" ? "Permission denied. Check the Firestore rules and the admins document." : "Could not publish: " + (e?.code || e?.message || "check Firebase configuration and connection"), true);
     }
     setBusy(false);
+  };
+
+  const updateOrder = async (orderId, status) => {
+    try {
+      if (demoMode) {
+        const next = orders.map((o) => o.id === orderId ? { ...o, status } : o);
+        localStorage.setItem("muaver-local-orders-v1", JSON.stringify(next));
+        setOrders(next);
+        window.dispatchEvent(new Event("muaver-orders-updated"));
+      } else {
+        await updateDoc(doc(db, "orders", orderId), { status, updatedAt: serverTimestamp() });
+      }
+    } catch (error) { say("Could not update order: " + (error?.code || error?.message || "unknown error"), true); }
   };
 
   if (!authReady) return <Gate title="Loading..."><p className="hint">Checking your sign in.</p></Gate>;
@@ -115,7 +149,8 @@ export default function AdminPage() {
 
   return (
     <>
-      <AdminShell s={draft} upd={upd} dirty={dirty} publish={publish} discard={() => setDraft(clone(base))} canEdit={true} busy={busy} />
+      {(demoMode || dataError) && <div className="adm-notice" role="status">{dataError || "Firebase is not configured. Store changes and orders are saved only in this browser; configure Firebase to share them with customers and the admin panel across devices."}</div>}
+      <AdminShell s={draft} upd={upd} dirty={dirty} publish={publish} discard={() => setDraft(clone(base))} canEdit={true} busy={busy} orders={orders} updateOrder={updateOrder} ordersError={ordersError} />
       <button className="btn ghost small" onClick={logout} style={{ position: "fixed", right: 16, bottom: "calc(16px + env(safe-area-inset-bottom,0px))", zIndex: 50, background: "var(--navy-900)" }}>Sign out</button>
       {toast && <div className={"toast" + (toast.err ? " err" : "")} role="status">{toast.t}</div>}
     </>

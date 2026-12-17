@@ -10,6 +10,29 @@ service cloud.firestore {
     match /settings/{id} { allow read: if true; allow write: if isAdmin(); }
     match /products/{id} { allow read: if true; allow write: if isAdmin(); }
 
+    // Customers may submit orders, but only admins can read or manage them.
+    match /orders/{orderId} {
+      allow create: if request.resource.data.keys().hasAll(['customer', 'items', 'total', 'currency', 'status', 'createdAt'])
+        && request.resource.data.keys().hasOnly(['customer', 'items', 'total', 'currency', 'status', 'createdAt'])
+        && request.resource.data.customer is map
+        && request.resource.data.customer.keys().hasOnly(['name', 'phone', 'address'])
+        && request.resource.data.customer.phone is string
+        && request.resource.data.customer.phone.size() >= 5
+        && request.resource.data.customer.phone.size() <= 30
+        && request.resource.data.customer.address is string
+        && request.resource.data.customer.address.size() >= 5
+        && request.resource.data.customer.address.size() <= 500
+        && request.resource.data.items is list
+        && request.resource.data.items.size() > 0
+        && request.resource.data.items.size() <= 30
+        && request.resource.data.total is number
+        && request.resource.data.total >= 0
+        && request.resource.data.currency is string
+        && request.resource.data.status == 'pending'
+        && request.resource.data.createdAt == request.time;
+      allow read, update, delete: if isAdmin();
+    }
+
     // A signed-in user can only check their own admin document. Nobody can write it from the website.
     match /admins/{uid} { allow read: if request.auth != null && request.auth.uid == uid; allow write: if false; }
   }
